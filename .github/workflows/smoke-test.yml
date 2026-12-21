@@ -1,0 +1,36 @@
+name: Smoke test
+
+on:
+  push:
+    branches: [smoke-test]
+
+permissions:
+  contents: read
+
+jobs:
+  windows-install:
+    runs-on: windows-2022
+    steps:
+      - name: Install the released MSI and check it
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download host-1.5.5 -R $env:GITHUB_REPOSITORY -p "PspspsHost-1.5.5-x86_64.msi"
+          $p = Start-Process msiexec -ArgumentList '/i','PspspsHost-1.5.5-x86_64.msi','/qn','/l*v','msi.log' -Wait -PassThru
+          "msiexec exit code: $($p.ExitCode)"
+          "--- installed files"
+          Get-ChildItem "C:\Program Files\PspspsHost" | Select-Object -ExpandProperty Name
+          "--- service"
+          sc.exe query PspspsHost
+          Start-Sleep -Seconds 20
+          $exe = "C:\Program Files\PspspsHost\PspspsHost.exe"
+          "--- set a throwaway password"
+          & $exe --password "Smoke-Test-4417" | Out-String
+          Start-Sleep -Seconds 5
+          "--- options the service reports"
+          foreach ($k in 'direct-server','approve-mode','verification-method') { "$k = " + ((& $exe --option $k | Out-String).Trim()) }
+          "--- listening for direct IP connections (21118)?"
+          Get-NetTCPConnection -LocalPort 21118 -State Listen -ErrorAction SilentlyContinue | Select-Object LocalAddress,LocalPort,OwningProcess | Format-Table | Out-String
+          Get-Process | Where-Object { $_.Name -like 'Pspsps*' } | Select-Object Name,Id | Format-Table | Out-String
+          if (-not (Get-NetTCPConnection -LocalPort 21118 -State Listen -ErrorAction SilentlyContinue)) { Select-String -Path msi.log -Pattern 'error|failed' | Select-Object -Last 20; throw "Nothing is listening on 21118" }
