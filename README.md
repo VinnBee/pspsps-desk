@@ -1,3 +1,24 @@
+# Pspsps Host ฅ^•ﻌ•^ฅ
+
+This is **Pspsps Host**, a fork of [RustDesk](https://github.com/rustdesk/rustdesk) made for the venue crew's
+[Pspsps](https://github.com/VinnBee/pspsps) app. It is RustDesk with these built in:
+
+- the name **PspspsHost**, the peeking-cat icons and logo (so it installs next to stock RustDesk without clashing)
+- venue settings, locked so nobody at the machine can switch them off:
+  direct IP access on, get in with the machine's permanent password **or** someone clicks Accept,
+  network and server settings hidden, update checks off
+- the venue's own ID server, once IT runs one: set the repository variables `PSPSPS_ID_SERVER` and `PSPSPS_SERVER_KEY`
+  (Settings → Secrets and variables → Actions → Variables) and the next build bakes them in
+- `--connect <ip> --password <pw>` works with any characters in the password
+
+**Downloads:** [Releases](../../releases) (`host-1.5.5`). Unsigned prototype builds: on Windows click **More info → Run anyway**;
+on a Mac run `xattr -cr /Applications/PspspsHost.app` once if it says the app is damaged.
+
+The Pspsps changes are in `src/pspsps.rs`, a small hook in `src/common.rs`, the icons, the Mac app name, and the
+`.github/workflows/pspsps-host-*.yml` builds. Everything else is RustDesk, under its AGPL-3.0 license.
+
+---
+
 <p align="center">
   <img src="res/logo-header.svg" alt="RustDesk - Your remote desktop"><br>
   <a href="#raw-steps-to-build">Build</a> •
