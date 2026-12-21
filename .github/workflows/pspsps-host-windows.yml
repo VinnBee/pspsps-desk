@@ -209,5 +209,5 @@ jobs:
           gh release view "$RELEASE_TAG" >/dev/null 2>&1 || \
             gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --prerelease \
               --title "Pspsps Host $VERSION (prototype)" \
-              --notes "Pspsps Host: RustDesk $VERSION with the Pspsps name, cat icons and venue settings built in. Unsigned prototype builds."
+              --notes "Pspsps Host: RustDesk $VERSION with the Pspsps name, cat icons and venue settings built in. Unsigned prototype builds." || true
           gh release upload "$RELEASE_TAG" out/* --clobber
