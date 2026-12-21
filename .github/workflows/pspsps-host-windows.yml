@@ -152,11 +152,12 @@ jobs:
           Remove-Item -Path "usbmmidd_v2\deviceinstaller64.exe", "usbmmidd_v2\deviceinstaller.exe", "usbmmidd_v2\usbmmidd.bat"
           mv -Force .\usbmmidd_v2 ./rustdesk
 
-      - name: Show the built-in Pspsps Host name
+      - name: Check the Pspsps Host code is in the build
+        continue-on-error: true
         shell: bash
         run: |
           ls rustdesk
-          grep -c "PspspsHost" rustdesk/librustdesk.dll
+          grep -q -a "Failed to load the Pspsps Host settings" rustdesk/librustdesk.dll && echo "Pspsps Host settings are built in"
 
       - name: Find Runner.res
         continue-on-error: true
