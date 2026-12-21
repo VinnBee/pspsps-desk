@@ -171,6 +171,14 @@ jobs:
           ls ./flutter/build/macos/Build/Products/Release/
           ls "./flutter/build/macos/Build/Products/Release/$APP_NAME.app/Contents/MacOS/"
 
+      # build.py copies the service into the app after Xcode signs it, which breaks the
+      # signature; there's no Developer ID yet, so re-sign the whole app ad-hoc.
+      - name: Re-sign the app (ad-hoc)
+        run: |
+          APP="./flutter/build/macos/Build/Products/Release/$APP_NAME.app"
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+
       - name: Create the dmg
         run: |
           CREATE_DMG="$(command -v create-dmg)"
